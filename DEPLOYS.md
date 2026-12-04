@@ -83,3 +83,51 @@ EE = Exocortical Epoch (EE 1 = 2026-11-22 00:00 CST = unix 1795327200; 420 s eac
 - Verification (gate, from aletheia-core): https://mirrorborn.us/blog/home.html 200; film as served sha256 7e55ec10… exact; revert then ran as a separate pass (served explore/ sha256 e90da2a846e42e207d26d438b9f9f99854a851483657c7d569a2c071e3a4562d, exactly the prepared file; Home-film references 0; shows.json collection intact; site-guard PASSED both legs). Continuity held: the post was live before the revert ran — Home never lived nowhere.
 - Orphaned files, gate decision LEAVE IN PLACE: cw films directory still holds home.mp4 + home-v2.mp4…home-v9.mp4 (9 files), now unreferenced by explore/ — the iteration history; existing links keep resolving; removal is a separate deliberate act, not a side effect of this move.
 - Status: LIVE
+
+## (m) FLEETFIX item 1 — HTTPS repairs in the recorded tree
+- When: 2026-12-04 ~01:20–01:40 CST (EE 2479–2480)
+- Why: Will's order (2026-12-04 01:11 CST): "fix everything" on the measured traffic-flow audit (~/workspace/cloudflare-payloads/TRAFFIC-AUDIT.md). Entry (l) is reserved for the aura.phext.io deploy (Lumora's agent, in flight) — these entries follow it by letter so neither pass rewrites the other.
+- Package: wbic16/awsbox@e713ad3 (fresh hub clone ~/work-awsbox-fleetfix; the WRONG-VANTAGE repair landing in ~/ravel-deploy/awsbox was not touched). principia.ai: standard estate pair authored (was an 80-only plaintext vhost; 443 refused live). staging.bickfordllamaranch.com: 443 block + HTTP→HTTPS redirect added with its own lineage name — its DNS resolves off-box (18.236.211.222, serving the apex cert); the DNS leg is the registrar's, recorded here so the tree is not blamed for it. moreright.phext.io: adopted into the recorded tree from the deploy package of record (~/moreright-deploy on awsbox) — the package already named the per-name lineage; the final pair was never installed live, so the name answers with the default server's cert (admin.bickfordllamaranch.com's). Manifest row flipped live-only → recorded. athenaeum.ai: no DNS records exist — NOTE ONLY, Will's registrar leg.
+- Gate: recorded-tree change only; config_gate rc=0, deploy-harness 31/31, site-guard harness 15/15 before commit. Live installs are Will's sudo legs (SUDO-BLOCKS items 1A–1D on hatch: ~/workspace/cloudflare-payloads/SUDO-BLOCKS.md) — principia issuance precedes its install; staging.bickfordllamaranch.com's block is marked DO NOT RUN until its DNS points at awsbox.
+- Status: STAGED / HELD-FOR-SUDO
+
+## (n) FLEETFIX item 2 — real 404s estate-wide (recorded tree)
+- When: 2026-12-04 ~01:45 CST (EE 2480)
+- Why: traffic-audit finding 2 — 16 of 42 hosts answered missing paths with 200 + homepage HTML (the class that broke the ranch EXE download); 6 staging hosts answered 500.
+- Package: wbic16/awsbox@a7c6c5a — one line on 19 recorded vhosts (12 production, 7 staging): `try_files $uri $uri/ /index.html;` → `try_files $uri $uri/ =404;`. Staging 500s diagnosed to the same line: staging webroots are placeholders with no /index.html (root answers 403), so the fallback target fell through try_files into a rewrite cycle → 500; the =404 terminal kills both classes. Named, not silently counted: mutable.phext.io and admin.bickfordllamaranch.com fallbacks are app-side (proxy) behaviour, not nginx-shaped; register.phext.io is a tree-gap and rides the item-1D capture.
+- Gate: config_gate rc=0, deploy-harness 31/31, site-guard harness 15/15 before commit.
+- Status: STAGED / HELD-FOR-SUDO (install block: SUDO-BLOCKS item 2)
+
+## (o) FLEETFIX item 3 — uniform cache + compression policy (recorded tree)
+- When: 2026-12-04 ~01:55 CST (EE 2480)
+- Why: traffic-audit findings 6–7 — root max-age=300 on 18 hosts, no Cache-Control on 19; no Brotli anywhere; gzip missing on 7 roots; .phext served three different ways, the explorer's ~120 KB phexts raw as application/octet-stream.
+- Package: wbic16/awsbox@4e83ad4 — nginx.conf gzip policy on (vary, proxied any, level 6, full text types); mime.types maps .phext → text/x-phext and gzip_types includes it (uniform compressed text treatment). Stated cache policy of record: documents max-age=300 (expires 5m), static assets max-age=2592000 (expires 30d, public), app/proxy responses untouched; standard asset location added to echo.phext.io + fox.phext.io (the static vhosts missing one), fox gains expires 5m. mirrorborn.us gains a `location ^~ /.git { return 404; }` deny in its 443 block (item 7's config leg — rides this install block).
+- Brotli: BLOCKED, named — neither awsbox's nginx 1.24.0 (stock Ubuntu build) nor the hub harness nginx carries the brotli module; the directives would fail nginx -t on both sides of the gate. Module install is a box leg (SUDO-BLOCKS item 3); directives follow only after it lands.
+- Gate: config_gate rc=0, deploy-harness 31/31, site-guard harness 15/15 before commit.
+- Status: STAGED / HELD-FOR-SUDO (install block: SUDO-BLOCKS item 3)
+
+## (p) FLEETFIX item 4 — www canonicalisation (recorded tree)
+- When: 2026-12-04 ~02:05 CST (EE 2480)
+- Why: traffic-audit finding 9 — of 17 apexes, www was dead (000) on 10, a duplicate 200 on 7, redirects zero.
+- Package: wbic16/awsbox@1769c5c — www split out of the apex blocks into redirect pairs (443 on the same lineage; the 80 block keeps an ACME location so webroot renewal for the www SAN still answers) for the five apexes whose www serves a duplicate 200 today on a www-covering lineage: askthewill.com, hb-aeromotive.com, mirrorborn.us, phextura.com, bickfordllamaranch.com (whose 443 also gains http2 — the estate's only HTTP/1.1-only host). Six www names (apertureshift, quickfork, singularitywatch, sotafomo, visionquest, wishnode) have neither DNS nor www SAN coverage — flagged in census/CERT-CENSUS.md for Will's registrar + re-issuance legs, deliberately not configured; www.phext.io + www.tluf.org ride the tree-gap capture.
+- Gate: config_gate rc=0, deploy-harness 31/31, site-guard harness 15/15 before commit.
+- Status: STAGED / HELD-FOR-SUDO (install block: SUDO-BLOCKS item 4)
+
+## (q) FLEETFIX item 5 — cert-renewal census + a closed finding
+- When: 2026-12-04 ~02:15 CST (EE 2480)
+- Package: wbic16/awsbox@378b711 — census/CERT-CENSUS.md: per-name lineage, expiry, renewal method on record, the cliff ordered by date (earliest bickfordllamaranch.com 2027-01-08; 17 names on 2027-01-21; every cert by 2027-03-02), plus the item-4 www flags. census/REPAIRS.md gains the FLEETFIX section (F1–F7). Census only — no renewals run; renewal execution is box-side (certbot timer or the SUDO-BLOCKS item-5 leg); the Jan 8 name needs its decision by ~2026-12-20.
+- Closed finding, recorded so the standing record closes it: the docs.phext.io SAN defect is FIXED — measured 2026-12-04 from aletheia-core: SAN covers docs.phext.io, chain verifies, cert valid to 2027-02-20.
+- Status: NOTE-ONLY (census landed in the repo; no live action)
+
+## (r) FLEETFIX item 6 — payload moves, pointer-side prep
+- When: 2026-12-04 ~02:20 CST (EE 2480)
+- Package: ~/workspace/cloudflare-payloads/ITEM6-POINTER-PREP.md (hatch) — PREP ONLY, nothing deployed. For `mirrorborn-downloads`: the HOME_FILM one-line flip in wbic16/site-mirrorborn-us (home-v9.mp4, sha256 7e55ec1029f27dca56fe3def7267e260cafb5f314163cb86e447195dd01f68c5) and the Phext Notepad zip link, in both custom-domain and interim r2.dev forms. For `ranch-downloads`: the EXE pointer + a prepared (not applied) nginx redirect block for the current URL — the move cures its broken public download (today the URL returns the HTML fallback, 20,052 B of text/html, not the 162,885,419 B binary). `product-downloads`: note only — waits on the transcription container build.
+- Blocked on: Will's Cloudflare dashboard legs (bucket creation + bucket-scoped tokens), listed in SUDO-BLOCKS' closing section.
+- Status: NOTE-ONLY (prep staged; buckets are Will's)
+
+## (s) FLEETFIX item 7 — the 51 MB .git inside the mirrorborn.us web root
+- When: 2026-12-04 ~01:50 CST (EE 2480), verification; removal NOT executed
+- Verified: /sites/web/mirrorborn.us/.git is 52 MB, owned wbic16:wbic16 (writable without sudo — proof reported here per the brief; the gate decides), HEAD f674e0d ("EE 420") — the site checkout's own .git — and it is publicly served: https://mirrorborn.us/.git/HEAD answered 200 with the branch ref (refs/heads/exo). Nothing serves content FROM the .git; deploys to this docroot copy files in.
+- Mitigation landed in the tree: the recorded mirrorborn.us 443 block denies /.git (entry (o), wbic16/awsbox@4e83ad4) — effective when the item-3 install block runs.
+- Removal: staged as a queued action with its exact command and a backup-tarball rollback in SUDO-BLOCKS item 7. Not deleted by the fleetfix agent.
+- Status: STAGED (queued action; config deny recorded)
