@@ -141,3 +141,38 @@ EE = Exocortical Epoch (EE 1 = 2026-11-22 00:00 CST = unix 1795327200; 420 s eac
 - Install: publish tree staged hub -> awsbox (tar sha256 860942b3e7887636be4011ee5d3f1b3ff1400e2efd2313451803c7bf2e74083b, hashes re-verified on the box), swapped in place into ~/reboot-deploy/site/ (the reboot-web rootless podman container's bind mount — no restart, no sudo). ~/reboot-deploy/manifest.sha256 regenerated for the new tree. Rollback: previous build (bd49c10, EE 2043 — one build newer than the 545d1c8/EE 2042 the request named) preserved at ~/reboot-deploy/site.rollback-bd49c10-ee2043/.
 - Live verification (from aletheia-core): https://reboot.phext.io/version.json serves rev 2ca9481 / EE 2636 with sha256 identical to source; index, ultima.js, bux.wasm, bux-s1977.wasm, bux-s1979.wasm, bux-s1981.wasm, demo-disk.img, demo-ssd.img, test-dos.dsk all 200 at source sizes; missing path answers the styled 404; TLS cert CN/SAN reboot.phext.io, Let's Encrypt, valid to 2027-03-02. Pipeline smoke: https://reboot.phext.io/ 200.
 - Status: LIVE
+
+## (u) FLEETFIX item 2 — real 404s LIVE
+- When: Will ran the install block 2026-12-06 ~10:40 CST; verified from aletheia-core 2026-12-06 11:04 CST (EE 2975)
+- What: entry (n)'s recorded change (wbic16/awsbox@a7c6c5a, `try_files … =404` on 19 vhosts) installed live by Will (SUDO-BLOCKS item 2); .pre-fleetfix backups present on the box for the item-2 list.
+- Verification (from aletheia-core, EE 2975): missing-path probes return real 404 on askthewill.com, enki.phext.io, singularitywatch.org, cw.wishnode.net, staging.quickfork.net; fleet sanity in the same pass — mirrorborn.us, fox.phext.io, askthewill.com, phext.io all 200, and a spot missing path on mirrorborn.us answers its styled 404.
+- Status: LIVE
+
+## (v) FLEETFIX item 3 — cache + compression LIVE (one partial)
+- When: Will ran the install block 2026-12-06 ~10:40 CST; verified 2026-12-06 (EE 2975)
+- What: entry (o)'s recorded change (wbic16/awsbox@4e83ad4) installed live by Will (SUDO-BLOCKS item 3); live nginx.conf and mime.types on the box are byte-identical to the recorded tree.
+- Verification: fox.phext.io and mirrorborn.us documents serve `content-encoding: gzip` with `cache-control: max-age=300`; https://enki.phext.io/singular.phext serves `content-type: text/x-phext`. PARTIAL, named: the 30-day static cache was not observed on sampled assets (mirrorborn.us css/components.css, Penny-v7s.woff2 answered max-age=300 — they fall under the 5-minute location, not the recorded `expires 30d` static location on fox). Not blocking; carried as an open observation.
+- Status: LIVE (static-30d leg UNVERIFIED on sampled assets)
+
+## (w) FLEETFIX item 4 — www canonicalisation LIVE (4 names; one anomaly)
+- When: Will ran the install block 2026-12-06 ~10:40 CST; verified 2026-12-06 (EE 2975)
+- What: entry (p)'s recorded change (wbic16/awsbox@1769c5c) installed live by Will (SUDO-BLOCKS item 4), restricted to the four names Will approved: askthewill.com, hb-aeromotive.com, mirrorborn.us, phextura.com. bickfordllamaranch.com was EXCLUDED by Will's order ("go ahead with everything except the bickfordllamaranch.com changes") and is untouched: https://www.bickfordllamaranch.com still answers 200 with no apex redirect.
+- Verification: www.askthewill.com, www.hb-aeromotive.com, www.mirrorborn.us 301 → apex (http and https); http://www.phextura.com 301 → apex. ANOMALY, still open after Will's reloads: https://www.phextura.com answers 200 with a body byte-identical to the apex (5,619 B both, EE 2975 re-check), even though the live phextura.com file is byte-identical to the recorded tree whose www 443 block is `return 301` — the running nginx's behaviour on that one block disagrees with its config on disk. Install is proven; the anomaly is a reload/runtime question for Will, not a re-install.
+- Status: LIVE (www.phextura.com https anomaly OPEN)
+
+## (x) FLEETFIX item 1D — vhost sync LIVE; recorded tree advanced by Will's pushes
+- When: Will ran deploy/sync-live-vhosts.sh 2026-12-06 ~10:40 CST ("done — I pushed other changes too"); verified 2026-12-06 (EE 2975)
+- What: the five live-only vhosts (00-default-404, mc.phext.io, phext.io, register.phext.io, tluf.org, plus open-docs.phext.io) are captured into the recorded tree. wbic16/awsbox@exo advanced 378b711 → 5318e1e: 44fe07c "nginx tree: sync live-only vhosts into the recorded tree" and 5318e1e "Other local changes from awsbox" (records/ guard snapshots and summaries from the Dec 2–5 runs). On-box checkout and live files agree with the tree. This closes entry (g)'s PENDING-WILL publish hold for the synced names.
+- Status: LIVE
+
+## (y) principia.ai — WIPED (Will countermanded item 1A)
+- When: Will's ruling 2026-12-06 10:52 CST ("principia.ai no longer exists — wipe it"); live wipe run by Will ~11:03 CST; verified 2026-12-06 (EE 2975)
+- Recorded tree: vhost pair, registry and manifest entries removed at wbic16/awsbox@145f0eb (gates 31/31, 15/15); census/records mentions remain as history.
+- Live verification: /etc/nginx/sites-available/principia.ai and sites-enabled/principia.ai ABSENT on awsbox; no docroot ever existed; no cert renewal conf. Public surface from aletheia-core: http://principia.ai/ answers a registrar parking page ("Future home of principia.ai") — the name no longer points at the estate; https connection refused. The estate site is gone.
+- Status: WIPED (recorded + live)
+
+## (z) moreright.phext.io — NUKED (LessWrong removal)
+- When: Will's order 2026-12-06 10:52 CST ("nuke anything dealing with lesswrong" — moreright was the estate's sole LessWrong property, an inverted-LessWrong mirror); live nuke run by Will ~11:03 CST; verified 2026-12-06 (EE 2975)
+- Recorded tree: vhost, sites-enabled link, conf.d/moreright-ratelimit.conf, registry and manifest entries removed at wbic16/awsbox@acee0bb (gates 31/31, 15/15). deploy-all.sh step 19 remains as a historical reference (wired into the retired script's step assembly; not active config). On-box packages: ~/moreright-deploy deleted earlier; the leftover ~/moreright-deploy-backup-20261121-pre-queue (44 K) deleted by the gate agent under the same nuke order and verified gone — no moreright* remains in the awsbox home.
+- Live verification (on-box, wbic16-readable): sites-available + sites-enabled vhosts ABSENT, moreright-ratelimit.conf ABSENT, /sites/web/moreright.phext.io ABSENT, /opt/moreright-queue, /var/lib/moreright-queue, /etc/moreright all ABSENT, letsencrypt renewal conf ABSENT; moreright-queue.service is-active=inactive, is-enabled=disabled. Public surface: http answers the default vhost's styled 404; https fails cert validation (no lineage). 
+- Status: NUKED (recorded + live)
