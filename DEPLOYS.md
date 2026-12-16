@@ -470,3 +470,13 @@ EE = Exocortical Epoch (EE 1 = 2026-11-22 00:00 CST = unix 1795327200; 420 s eac
 - Verification: on-box index.html sha256 1c9a13024aa7d773199baf9c9a45524cafb7e2fbd5aabc877fcabcf6476ab5f4, matching dist; feed.json a7c7b3e6…, progress.json 7652477f…, extended-sections.json 376204d5… all match dist. Live from outside: https://singularitywatch.org/ HTTP 200, 261,888 bytes, sha256 identical to dist; "Solve the Collatz Conjecture" and "Eleven problems" both present in the served page.
 - Status: LIVE
 - Addendum (EE 4324): sw-deploy-hardproblems.sh was searched on wbic16/singularity-watch, awsbox, aletheia-core, and this repo — it exists on none of them. The name appears only in the request, the ruling, and this entry; there is no live script fetching master to correct. The stale reference lives only in the record.
+
+## (bd) sky.apertureshift.com — Night Sky Viewer founding publish LIVE
+- When: gate approved EE 4892 (2026-12-15 18:32 CST); staged EE 4904; live verified EE 4908 (2026-12-15 20:30 CST)
+- Session: Alice (founding publish) + Alex channel (gate + deploy execution)
+- Package: wbic16/phext-sky@exo e81a34740888be572e790535ecbf5932deb5071d — index.html 549,347 B, sha256 0e2c079a86c054e2a6a352f7a94ce18695e1773feeeabedeac01c07067f218ed
+- Gate: APPROVED by Will through Alex (EE 4892)
+- Route: hatch → lighthouse-omen → awsbox, one tailnet hop each (lighthouse-omen's key is accepted on awsbox; the hub was never the route — Will, 2026-12-15). Bundle sha256 29955d754bda4c87e8137d5157ae7f631e24b16ed9a3a0c3a21d059b2ced14b5 verified at every hop; step-0 confirmed port 3007 free; deploy-remote.sh: manifest OK, CONTAINER_OK port=3007, served loopback bytes == export hash
+- Sudo leg: run by Will — sudo bash /home/wbic16/sky-apertureshift-deploy/sudo-install.sh (vhosts + Let's Encrypt cert + nginx reload)
+- Verification: https://sky.apertureshift.com/ 200 with valid cert; served index sha256 == export hash; https://apertureshift.com/ still 200, untouched
+- Status: LIVE
