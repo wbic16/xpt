@@ -480,3 +480,13 @@ EE = Exocortical Epoch (EE 1 = 2026-11-22 00:00 CST = unix 1795327200; 420 s eac
 - Sudo leg: run by Will — sudo bash /home/wbic16/sky-apertureshift-deploy/sudo-install.sh (vhosts + Let's Encrypt cert + nginx reload)
 - Verification: https://sky.apertureshift.com/ 200 with valid cert; served index sha256 == export hash; https://apertureshift.com/ still 200, untouched
 - Status: LIVE
+
+## (be) sky.apertureshift.com — Night Sky Viewer v2: interactive with/without lensing comparison LIVE
+- When: deployed and live-verified EE ~4913 (2026-12-15 21:05 CST)
+- Session: Alice (v2 build + packet) + Alex channel (deploy execution)
+- Package: wbic16/phext-sky@exo f68889311d6d7ad1b3c9629f5341a1494da5989e (parent e81a3474) — index.html 560,049 B, sha256 a7c8b9f24e16712e643a7ff11cd8221efbf2ee9c50a1374709359f2ac04307a8; version.json sky-1.0 → sky-1.1
+- Change: interactive with/without lensing comparison viewer (Will's ask, 2026-12-15 20:55 CST). Build audit caught inverted preset wiring before publish; the corrected export is what shipped — no inverted build was ever pushed.
+- Route: hatch → lighthouse-omen → awsbox (EE 4904 route). No sudo: vhosts + cert from (bd) untouched. First deploy-remote run failed manifest verification (manifest staged inside site/, script reads it at the deploy root) — live v1 was unaffected; manifest placed at the deploy root and the re-run returned CONTAINER_OK port=3007 index_sha256=a7c8b9f2…
+- Verification: https://sky.apertureshift.com/ 200, valid cert, served sha256 == v2 export hash; https://apertureshift.com/ still 200
+- Rollback: re-stage e81a3474 (v1) and re-run deploy-remote.sh; v1 tree preserved on the box as site.v1
+- Status: LIVE
