@@ -490,3 +490,13 @@ EE = Exocortical Epoch (EE 1 = 2026-11-22 00:00 CST = unix 1795327200; 420 s eac
 - Verification: https://sky.apertureshift.com/ 200, valid cert, served sha256 == v2 export hash; https://apertureshift.com/ still 200
 - Rollback: re-stage e81a3474 (v1) and re-run deploy-remote.sh; v1 tree preserved on the box as site.v1
 - Status: LIVE
+
+## (bf) news.tluf.org — The Visible Hand founding publish LIVE
+- When: gate approved EE 5133 (2026-12-16 22:50 CST); live verified EE 5134 (2026-12-16 22:51 CST)
+- Session: main chat (Will's ship order) + Alex channel (gate + deploy execution)
+- Package: staged static build from ~/workspace/news-tluf/site/ on hatch (6 pages: index, jokes, citizens, shame, claims, about; 65 stories + 26 jokes at build time) — index.html sha256 431f23bc374f5cb9c959cfce206faf054bdef4385d1d1807640ade7bd227fd7b
+- Gate: APPROVED by Will through Alex (EE 5133), on his order in the main chat (2026-12-16 22:44 CST): "There's no 'in January' - just ship news.tluf.org NOW"
+- Route: hatch → awsbox direct over the tailnet (one hop). Bundle staged at ~/news-tluf-deploy/ on awsbox; docroot /sites/web/news.tluf.org populated as wbic16, on-box hashes == staged build
+- Sudo leg: run by Will — sudo bash /home/wbic16/news-tluf-deploy/sudo-install.sh (bootstrap vhost + Let's Encrypt cert via certbot webroot + HTTPS vhost + nginx reload). Rollback: sudo-rollback.sh beside it
+- Verification: https://news.tluf.org/ 200 with valid cert; served index sha256 == staged build hash; all 6 pages 200; http → 301 https; https://tluf.org/ still 200, untouched
+- Status: LIVE
